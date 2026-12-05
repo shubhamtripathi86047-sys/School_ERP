@@ -1,0 +1,12 @@
+﻿{% extends "workspace.html" %}
+{% block title %}{{ certificate.get_kind_display }} · School ERP{% endblock %}
+{% block content %}
+<div class="certificate panel">
+  <p>School ERP</p>
+  <h1>{{ certificate.get_kind_display }}</h1>
+  <p>Certificate {{ certificate.number }} · Issued {{ certificate.issued }}</p>
+  <h2>{{ certificate.student.name }}</h2>
+  <p>Admission {{ certificate.student.admission }} · Class {{ certificate.student.section }}</p>
+  {{ certificate.remarks|linebreaks }}
+</div>
+{% endblock %}
