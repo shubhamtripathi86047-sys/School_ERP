@@ -1,0 +1,37 @@
+﻿{% extends "workspace.html" %}
+{% block title %}Family portal · School ERP{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Family portal</h1>{% if link %}<p>{{ link.student.name }} · Class {{ link.student.section }}</p>{% endif %}</div></div>
+{% if link %}
+<nav class="student-tabs" aria-label="Students">
+{% for entry in links %}<a class="quiet" href="{% url 'portal_student' entry.student_id %}" {% if entry.pk == link.pk %}aria-current="page"{% endif %}>{{ entry.student.name }}</a>{% endfor %}
+</nav>
+<div class="module-grid portal-grid">
+<section class="panel"><h2>Announcements</h2>{% for record in announcements %}<article><strong>{{ record.title }}</strong>{{ record.body|linebreaks }}</article>{% empty %}<p>No announcements.</p>{% endfor %}</section>
+<section class="panel"><h2>Upcoming events</h2>{% for record in events %}<p>{{ record.day }} · {{ record.title }}{% if record.location %} · {{ record.location }}{% endif %}</p>{% if record.details %}<p>{{ record.details }}</p>{% endif %}{% empty %}<p>No upcoming events.</p>{% endfor %}</section>
+<section class="panel"><h2>Timetable</h2>{% for record in timetable %}<p>{{ record.get_weekday_display }} · {{ record.starts_at }}–{{ record.ends_at }} · {{ record.assignment.subject }} · {{ record.classroom }}</p>{% empty %}<p>No timetable available.</p>{% endfor %}</section>
+<section class="panel"><h2>Recent attendance</h2>{% for record in attendance %}<p>{{ record.day }} · {{ record.status }}</p>{% empty %}<p>No attendance records.</p>{% endfor %}</section>
+<section class="panel"><h2>Upcoming exams</h2>{% for record in exams %}<p>{{ record.day }} · {{ record.title }} · {{ record.subject }}</p>{% empty %}<p>No upcoming exams.</p>{% endfor %}</section>
+<section class="panel"><h2>Published results</h2>{% for record in results %}<p>{{ record.exam.subject }} · {{ record.exam.title }} · {{ record.marks }}/{{ record.exam.maximum_marks }}</p>{% empty %}<p>No published results.</p>{% endfor %}</section>
+<section class="panel"><h2>Fee history</h2>{% for record in fees %}<p>{{ record.title }} · ₹{{ record.rupees|floatformat:2 }} · {% if record.payment %}Paid{% else %}Due {{ record.due }}{% endif %}</p>{% empty %}<p>No fee charges.</p>{% endfor %}</section>
+<section class="panel"><h2>Campus services</h2>
+{% if transport %}<p>Transport · {{ transport.stop }} · {{ transport.stop.pickup_time }} · {{ transport.vehicle }}</p>{% endif %}
+{% if hostel %}<p>Hostel · {{ hostel.room }} · Bed {{ hostel.bed }}</p>{% endif %}
+{% for loan in loans %}<p>Library · {{ loan.copy.book }} · Due {{ loan.due }}</p>{% endfor %}
+{% if not transport and not hostel and not loans %}<p>No active allocations or loans.</p>{% endif %}
+</section>
+<section class="panel homework-panel"><h2>Homework</h2>
+{% for item, submission, is_open in homework %}
+  <article><strong>{{ item.title }} · {{ item.assignment.subject }}</strong><p>Due {{ item.due }}</p>{{ item.instructions|linebreaks }}
+  {% if submission %}<p>Submitted {{ submission.submitted_at }}{% if submission.feedback %} · {{ submission.feedback }}{% endif %}</p>{% endif %}
+  {% if is_open and link.relationship == "student" %}
+    <form method="post" action="{% url 'submit_homework' link.student_id item.pk %}">
+      {% csrf_token %}<label>Response <textarea name="response" required maxlength="5000" rows="3">{{ submission.response }}</textarea></label>
+      <button class="primary">Save response</button>
+    </form>
+  {% endif %}</article>
+{% empty %}<p>No homework assigned.</p>{% endfor %}
+</section>
+</div>
+{% else %}<section class="panel"><p>Your account has no linked students.</p></section>{% endif %}
+{% endblock %}
