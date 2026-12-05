@@ -1,0 +1,24 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}School ERP{% endblock %}</title>
+  {% load static %}<link rel="stylesheet" href="{% static 'styles.css' %}">
+</head>
+<body class="workspace">
+<header class="workspace-bar">
+  <a class="brand" href="{% if request.user.is_staff %}{% url 'home' %}{% else %}{% url 'portal' %}{% endif %}"><span class="mark">✦</span><span>School ERP</span></a>
+  <nav aria-label="Workspace">
+    {% if request.user.is_staff %}<a href="{% url 'home' %}">Dashboard</a><a href="{% url 'modules' %}">Modules</a>{% endif %}
+    <a href="{% url 'admissions' %}">Admissions</a>
+    <a href="{% url 'portal' %}">Family portal</a>
+    {% if request.user.is_authenticated %}<form method="post" action="{% url 'portal_logout' %}">{% csrf_token %}<button class="quiet">Sign out</button></form>{% endif %}
+  </nav>
+</header>
+<main class="workspace-content">
+  {% for message in messages %}<p role="status" class="panel">{{ message }}</p>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>
