@@ -1,0 +1,16 @@
+﻿{% extends "workspace.html" %}
+{% block title %}Modules · School ERP{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>School modules</h1><p>Manage academic, financial and campus records.</p></div><a class="quiet" href="{% url 'admin:index' %}">Administration</a></div>
+<div class="module-grid">
+{% for heading, links in groups.items %}
+  <section class="panel module-card">
+    <h2>{{ heading }}</h2>
+    {% for label, url in links %}<a href="{{ url }}">{{ label }} <span aria-hidden="true">→</span></a>{% endfor %}
+  </section>
+{% empty %}<p>Your account has no module permissions.</p>{% endfor %}
+{% if reports %}<section class="panel module-card"><h2>Reports</h2>
+  {% for key, title in reports %}<a href="{% url 'export_report' key %}">{{ title }} CSV <span aria-hidden="true">↓</span></a>{% endfor %}
+</section>{% endif %}
+</div>
+{% endblock %}
