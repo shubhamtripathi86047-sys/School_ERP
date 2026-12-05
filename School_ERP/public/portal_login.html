@@ -1,0 +1,8 @@
+{% extends "workspace.html" %}
+{% block title %}Sign in · School ERP{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Family portal sign-in</h1></div>
+<section class="panel form-panel">
+<form method="post">{% csrf_token %}{{ form.as_p }}<input type="hidden" name="next" value="{{ next }}"><button class="primary">Sign in</button></form>
+</section>
+{% endblock %}
