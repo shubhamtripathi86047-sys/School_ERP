@@ -1,0 +1,41 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School ERP</title>
+<link rel="stylesheet" href="/static/styles.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<aside class="sidebar">
+  <a class="brand" href="#dashboard"><span class="mark">✦</span><span>School ERP<small>School administration</small></span></a>
+  <nav aria-label="Modules">
+    <a href="#dashboard"><span>▦</span> Overview</a>
+    <a href="#students"><span>♙</span> Students</a>
+    <a href="#attendance"><span>✓</span> Attendance</a>
+    <a href="#fees"><span>₹</span> Fees</a>
+    <a href="#exams"><span>▤</span> Exams</a>
+    <a href="{% url 'modules' %}"><span>▧</span> All modules</a>
+  </nav>
+  <div class="profile"><span class="avatar">SA</span><span>{{ request.user.get_username }}<small><a href="{% url 'admin:index' %}">Administration</a></small></span></div>
+</aside>
+<main>
+  <header class="top"><span>Administration <b>/</b> <strong id="crumb">Overview</strong></span><time id="today"></time></header>
+  <div id="notice" role="status" hidden></div>
+  <section id="view" aria-label="Current module"></section>
+</main>
+<dialog id="dialog" aria-labelledby="form-title">
+  <form id="editor">{% csrf_token %}
+    <header class="section-head"><h2 id="form-title"></h2><button id="close" class="quiet" type="button" aria-label="Close">×</button></header>
+    <div id="fields"></div>
+    <p id="form-error" role="alert" hidden></p>
+    <button class="primary" type="submit">Save record</button>
+  </form>
+</dialog>
+</body>
+</html>
+
+
+
+
