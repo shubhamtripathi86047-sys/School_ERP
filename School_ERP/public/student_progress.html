@@ -1,0 +1,36 @@
+{% extends "workspace.html" %}
+{% block title %}Student progress · School ERP{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ link.student.name }}</h1><p>Class {{ link.student.section }} · Learning and school requests</p></div><a class="quiet" href="{% url 'portal_student' link.student_id %}">Family portal</a></div>
+<div class="module-grid">
+<section class="panel"><h2>Course grades</h2><p>Points-based average. Missing work counts as zero and excused work is excluded.</p>
+{% for summary in averages %}<div class="record-line"><div><strong>{{ summary.subject }}</strong><p>{{ summary.year }}{% if summary.term %} · {{ summary.term.name }}{% endif %}</p></div><strong>{{ summary.percentage }}%</strong></div>
+{% empty %}<p>No published scores.</p>{% endfor %}
+</section>
+<section class="panel"><h2>Published coursework</h2>
+{% for item, score in scores %}<div class="record-line"><div><strong>{{ item.title }}</strong><p>{{ item.teaching_assignment.subject }} · {{ item.due }}{% if item.instructions %} · {{ item.instructions }}{% endif %}{% if score.feedback %} · {{ score.feedback }}{% endif %}</p></div><strong>{% if not score %}Awaiting grade{% elif score.points is not None %}{{ score.points }} / {{ item.maximum }}{% else %}{{ score.get_status_display }}{% endif %}</strong></div>
+{% empty %}<p>No published coursework scores.</p>{% endfor %}
+</section>
+<section class="panel"><h2>Period attendance</h2>
+{% for record in period_attendance %}<div class="record-line"><span>{{ record.day }} · {{ record.period.assignment.subject }}</span><strong>{{ record.status }}</strong></div>{% empty %}<p>No period attendance records.</p>{% endfor %}
+</section>
+<section class="panel"><h2>Curriculum and resources</h2>
+{% for unit in units %}<article class="record-line"><div><strong>{{ unit.title }} · {{ unit.teaching_assignment.subject }}</strong>{{ unit.learning_outcomes|linebreaks }}{% if unit.resource_url %}<a class="quiet" href="{{ unit.resource_url }}" rel="noopener noreferrer">Open resource</a>{% endif %}</div></article>{% empty %}<p>No curriculum units published.</p>{% endfor %}
+</section>
+<section class="panel form-panel"><h2>School office requests</h2>
+<form method="post" class="record-form" action="{% url 'student_progress_action' link.student_id %}">{% csrf_token %}{{ family_form.as_p }}<button class="primary" name="action" value="contact">Send request</button></form>
+{% for item in requests %}<article class="record-line"><div><strong>{{ item.subject }}</strong><p>{{ item.submitted_at }} · {% if item.closed %}Closed{% else %}Open{% endif %}</p>{{ item.message|linebreaks }}{% if item.response %}<strong>School response</strong>{{ item.response|linebreaks }}{% endif %}</div></article>{% endfor %}
+</section>
+{% if link.relationship == 'guardian' %}
+<section class="panel form-panel"><h2>Re-enrollment</h2>
+{% if years %}<form method="post" class="record-form" action="{% url 'student_progress_action' link.student_id %}">{% csrf_token %}<label for="target-year">Academic year</label><select id="target-year" name="year" required><option value="">Choose a year</option>{% for year in years %}<option value="{{ year.pk }}">{{ year }}</option>{% endfor %}</select><button class="primary" name="action" value="reenroll">Request re-enrollment</button></form>
+{% else %}<p>No upcoming years available for re-enrollment.</p>{% endif %}
+{% for item in enrollment_requests %}<div class="record-line"><span>{{ item.target_year }}</span><strong>{{ item.get_status_display }}</strong></div>{% endfor %}
+</section>
+{% endif %}
+<section class="panel form-panel"><h2>Career goals</h2>
+{% if link.relationship == 'student' %}<form method="post" class="record-form" action="{% url 'student_progress_action' link.student_id %}">{% csrf_token %}{{ career_form.as_p }}<button class="primary" name="action" value="career">Save goal</button></form>{% endif %}
+{% for goal in career_goals %}<article class="record-line"><div><strong>{{ goal.title }}</strong><p>{{ goal.get_pathway_display }} · {% if goal.completed %}Complete{% else %}In progress{% endif %}</p>{{ goal.next_step|linebreaks }}{% if goal.target_date %}<p>Target {{ goal.target_date }}</p>{% endif %}</div></article>{% empty %}{% if link.relationship != 'student' %}<p>No career goals recorded.</p>{% endif %}{% endfor %}
+</section>
+</div>
+{% endblock %}
