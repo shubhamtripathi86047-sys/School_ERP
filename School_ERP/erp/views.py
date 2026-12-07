@@ -2,6 +2,7 @@ from datetime import date
 import json
 
 from django.contrib.admin.views.decorators import staff_member_required
+from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError, transaction
 from django.core.exceptions import PermissionDenied
 from django.views.decorators.cache import never_cache
@@ -52,10 +53,18 @@ def record_by_id(model, value):
     return model.objects.get(pk=value)
 
 
-@staff_member_required
+@never_cache
+@require_GET
+def sign_in(request):
+    return render(request, "sign_in.html")
+
+
+@login_required(login_url="sign_in")
 @never_cache
 @require_GET
 def home(request):
+    if not request.user.is_staff:
+        return redirect("portal")
     if not request.user.has_perms(DASHBOARD_PERMISSIONS):
         return redirect("modules")
     return render(request, "index.html")
