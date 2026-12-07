@@ -64,9 +64,18 @@ function dashboard() {
   const due = fees.filter(fee => !fee.paid).reduce((sum, fee) => sum + fee.amount, 0);
   const statuses = ['Present','Late','Absent','Unmarked'];
   const counts = statuses.map(status => status === 'Unmarked' ? students.length - attendance.length : attendance.filter(record => record.status === status).length);
-  const metrics = [['♙','Enrolled students',students.length],['✓','Present today',counts[0]],['₹','Outstanding fees',money(due)],['▤','Upcoming exams',upcoming.length]];
-  return `<div class="hero"><h1>School overview</h1><p>Manage student records, daily attendance, fees and exams.</p><a class="quiet" href="#attendance">Mark attendance →</a></div>
-    <div class="metrics">${metrics.map(([icon,label,value]) => `<article class="metric"><i aria-hidden="true">${icon}</i><strong>${value}</strong><span>${label}</span></article>`).join('')}</div>
+  const metrics = [
+    ['♙', 'Students', students.length, '#students'],
+    ['✓', 'Present today', counts[0], '#attendance'],
+    ['₹', 'Outstanding fees', money(due), '#fees'],
+    ['▤', 'Upcoming exams', upcoming.length, '#exams'],
+  ];
+  return `<section class="dashboard-banner"><div><h1>School overview</h1>
+      <p>Check student attendance, fee balances and exam schedules.</p>
+      <div class="banner-actions"><a class="site-button site-button--solid" href="#attendance">Mark attendance <span aria-hidden="true">↗</span></a>
+      <a class="site-button site-button--outline" href="${safe(view.dataset.modulesUrl)}">Browse modules</a></div>
+    </div><div class="banner-summary"><strong>${attendance.length} / ${students.length}</strong><span>Attendance records today</span></div></section>
+    <div class="metrics">${metrics.map(([icon,label,value,link]) => `<a class="metric dashboard-metric" href="${link}"><span class="metric-top"><i aria-hidden="true">${icon}</i><span aria-hidden="true">↗</span></span><strong>${value}</strong><span>${label}</span></a>`).join('')}</div>
     <div class="dashboard-grid"><section class="panel"><div class="section-head"><h2>Today's attendance</h2><a class="quiet" href="#attendance">Open register</a></div>
     <div class="chart">${statuses.map((status,i) => `<div><div class="bar-label"><span>${status}</span><strong>${counts[i]}</strong></div><div class="track"><span class="fill" style="width:${students.length ? 100 * counts[i] / students.length : 0}%"></span></div></div>`).join('')}</div></section>
     <section class="panel"><div class="section-head"><h2>Upcoming exams</h2><a class="quiet" href="#exams">View schedule</a></div>${upcoming.slice(0,4).map(exam => `<div class="exam-row"><div><b>${safe(exam.subject)}</b><small>${safe(exam.title)} · Class ${safe(exam.grade)}</small></div><time datetime="${exam.day}">${displayDate(exam.day)}</time></div>`).join('') || '<p>No upcoming exams.</p>'}</section></div>`;
