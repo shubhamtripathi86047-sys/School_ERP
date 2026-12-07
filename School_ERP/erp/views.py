@@ -10,6 +10,7 @@ from django.core.exceptions import PermissionDenied
 from django.views.decorators.cache import never_cache
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 from django.views.decorators.debug import sensitive_post_parameters
 
@@ -91,6 +92,7 @@ def records(request):
     return JsonResponse({
         "students": [
             {"id": student.pk, "name": student.name, "admission": student.admission,
+             "record_url": reverse("student_record", args=[student.pk]),
              "grade": str(student.section), "guardian": getattr(getattr(student, "guardian", None), "name", ""),
              "phone": getattr(getattr(student, "guardian", None), "phone", "")}
             for student in students
