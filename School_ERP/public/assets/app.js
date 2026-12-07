@@ -75,7 +75,7 @@ function dashboard() {
 function studentRows(query = '') {
   const matches = records.students.filter(student => [student.name, student.admission, student.grade].some(value => value.toLowerCase().includes(query.trim().toLowerCase())));
   return table(['Student','Admission no.','Class','Guardian','Phone','Action'], matches.map(student => row(
-    '<strong>' + safe(student.name) + '</strong>', safe(student.admission), safe(student.grade), safe(student.guardian), safe(student.phone || '—'), button('edit-student','Edit',student.id),
+    '<strong>' + safe(student.name) + '</strong>', safe(student.admission), safe(student.grade), safe(student.guardian), safe(student.phone || '—'), `<a class="quiet" href="${safe(student.record_url)}">Record</a> ${button('edit-student','Edit',student.id)}`,
   )).join(''), 'No matching students.');
 }
 function attendancePage() {
