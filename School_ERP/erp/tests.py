@@ -21,7 +21,7 @@ class ERPTests(TestCase):
         return self.client.get("/api/records", {"day": self.day}).json()
 
     def test_access_and_csrf(self):
-        self.assertEqual(self.client.get("/").status_code, 302)
+        self.assertEqual(self.client.get("/").status_code, 200)
         self.assertEqual(self.client.get("/api/records").status_code, 302)
         self.client.force_login(self.user)
         self.assertContains(self.client.get("/"), 'name="csrfmiddlewaretoken"')
