@@ -1,12 +1,15 @@
-{% extends "workspace.html" %}
+{% extends "public_base.html" %}
 {% block title %}Admissions · School ERP{% endblock %}
 {% block content %}
-<div class="page-head"><h1>Apply for admission</h1></div>
-<section class="panel form-panel">
-{% if open_years %}
-<form method="post">{% csrf_token %}{{ form.as_p }}<button class="primary">Submit application</button></form>
-{% else %}
-<p>Admissions are currently closed.</p>
-{% endif %}
+<section class="public-wrap login-hub">
+  <h1>Apply for admission</h1>
+  <div class="public-feature admissions-form">
+    {% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
+    {% if open_years %}
+      <form method="post" class="login-form">{% csrf_token %}{{ form.as_p }}<button class="site-button site-button--solid">Submit application</button></form>
+    {% else %}
+      <p>Admissions are currently closed.</p>
+    {% endif %}
+  </div>
 </section>
 {% endblock %}
