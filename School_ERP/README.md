@@ -90,3 +90,24 @@ Only encrypted numeric templates and enrollment metadata are retained. Camera fr
 The local development key and model files are under ignored `data/face-attendance/`. For a deployed instance, use `FACE_ATTENDANCE_ENABLED=1`, supply a Fernet key through `FACE_ATTENDANCE_KEY` in your secret manager, and serve the kiosk over HTTPS. Keep the same key across processes and backups or affected students must re-enroll. An optional `FACE_ATTENDANCE_MODEL_DIR` overrides the model location. Give the kiosk a shared Django cache when running multiple workers so its scan rate limit applies consistently. Keep request bodies out of reverse-proxy and monitoring logs.
 
 Models: [OpenCV YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) and [OpenCV SFace](https://github.com/opencv/opencv_zoo/tree/main/models/face_recognition_sface).
+
+## PowerSchool reference coverage
+
+This ERP uses the [PowerSchool product catalog](https://www.powerschool.com/products/) and [SIS overview](https://www.powerschool.com/solutions/student-information-system/powerschool-sis/) as functional references. The application has its own interface and keeps the existing Django, MariaDB and Indian school workflows.
+
+| Product area | Available in this ERP | Remaining scope |
+| --- | --- | --- |
+| SIS and enrollment | Student record pages, enrollment history, admissions, returning-student requests, daily/period attendance, timetable, dashboard and CSV reports | Multi-school tenant isolation, document workflow, registration form builder, master scheduling and board submission exports |
+| Teaching and assessment | Teacher workspace, roster, points-based gradebook, published scores, feedback, curriculum units, homework, exams and parent progress view | Standards-based aggregation, CBSE/ICSE/State Board report card rules, assessment banks, quizzes, rubric grading and native LMS |
+| Family engagement | Linked family accounts, notices, homework, progress, office requests and replies | Real-time teacher chat, delivery integrations, automated attendance outreach and native mobile apps |
+| Student success | 30-day attendance watch, restricted tiered support plans and review history, discipline records | Automated interventions, outcome evaluation, dedicated special-program case management and external reporting |
+| Career readiness | Student goals, pathways, next steps and target dates | Counselor workflows, institution search, application and transcript tracking |
+| ERP and talent | Fee charges, payments, expenses, staff registers, leave and payslips | Hosted payments, double-entry accounting, budgeting, statutory payroll, recruiting and onboarding |
+| Analytics | School dashboard, reports and attendance watch | Forecasting, warehouse, longitudinal analytics and district dashboards |
+
+### Using the classroom and family workflows
+
+1. In Admin, configure an academic year, term, staff record, teaching assignment and class enrollments. Existing demo students without an enrollment do not appear in a classroom roster until enrolled.
+2. Link the teacher's staff record to their user account. In **Teaching**, the teacher can open assigned classes, create draft coursework, enter scores and publish saved scores. For period attendance, add timetable entries and use the period register.
+3. Parents and students can use **Grades, progress and school requests** in the family portal. Guardians can request re-enrollment for open future academic years. Staff set a target section and approve in Django Admin. Approval creates the future enrollment and does not change the current section ahead of that academic year.
+4. Review attendance patterns in **Attendance watch**. The report uses marked days from the last 30 days and flags students below 75% after five recorded days. It is an operational review aid. Use Django Admin for support plans, support reviews and school office replies.
