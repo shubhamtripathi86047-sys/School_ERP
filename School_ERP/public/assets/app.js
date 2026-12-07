@@ -80,7 +80,7 @@ function studentRows(query = '') {
 }
 function attendancePage() {
   const attendance = new Map(records.attendance.map(record => [record.student,record.status]));
-  return heading('Attendance','View and record daily attendance.') + `<section class="panel"><div class="toolbar"><label>Date <input id="day" type="date" value="${day}"></label><button class="primary" data-action="save-attendance">Save attendance</button></div>` +
+  return heading('Attendance','View and record daily attendance.') + `<section class="panel"><div class="toolbar"><label>Date <input id="day" type="date" value="${day}"></label><div class="face-actions">${view.dataset.faceUrl ? `<a class="quiet" href="${safe(view.dataset.faceUrl)}">Face attendance</a>` : ''}<button class="primary" data-action="save-attendance">Save attendance</button></div></div>` +
     table(['Student','Admission no.','Class','Status'], records.students.map(student => row(safe(student.name),safe(student.admission),safe(student.grade),
       `<select data-student="${student.id}" aria-label="Attendance for ${safe(student.name)}">${['','Present','Absent','Late'].map(status => `<option value="${status}" ${status === (attendance.get(student.id) || '') ? 'selected' : ''} ${!status ? 'disabled' : ''}>${status || 'Unmarked'}</option>`).join('')}</select>`,
     )).join('')) + '</section>';
