@@ -1,15 +1,22 @@
 from django.contrib import admin
-from django.contrib.auth.views import LogoutView
+from django.contrib.admin.forms import AdminAuthenticationForm
+from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import path
 from erp import face_views, operations, views
 
 urlpatterns = [
     path("", views.home, name="home"),
+    path("login/", views.sign_in, name="sign_in"),
+    path("login/staff/", LoginView.as_view(
+        template_name="portal_login.html", next_page="home",
+        authentication_form=AdminAuthenticationForm, extra_context={"staff_login": True},
+    ), name="staff_login"),
+    path("logout/", LogoutView.as_view(), name="sign_out"),
     path("admin/", admin.site.urls),
     path("modules/", operations.modules, name="modules"),
     path("admissions/", operations.admissions, name="admissions"),
     path("portal/login/", operations.portal_login, name="portal_login"),
-    path("portal/logout/", LogoutView.as_view(next_page="portal_login"), name="portal_logout"),
+    path("portal/logout/", LogoutView.as_view(), name="portal_logout"),
     path("portal/", operations.portal, name="portal"),
     path("portal/<int:student_id>/", operations.portal, name="portal_student"),
     path("portal/<int:student_id>/homework/<int:homework_id>/", operations.submit_homework, name="submit_homework"),
