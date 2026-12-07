@@ -17,6 +17,7 @@
     <a href="#fees"><span>₹</span> Fees</a>
     <a href="#exams"><span>▤</span> Exams</a>
     <a href="{% url 'modules' %}"><span>▧</span> All modules</a>
+    {% if request.user.is_superuser %}<a href="{% url 'create_account' %}"><span aria-hidden="true">+</span> Create account</a>{% endif %}
   </nav>
   <div class="profile"><span class="avatar">SA</span><span>{{ request.user.get_username }}<small><a href="{% url 'admin:index' %}">Administration</a></small></span></div>
 </aside>
