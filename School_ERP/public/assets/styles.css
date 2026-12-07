@@ -43,3 +43,12 @@ body.workspace{display:block}
 #face-status{margin:0;color:#195a36}
 #face-status.error{color:#9b2134}
 @media(max-width:720px){.face-layout{grid-template-columns:1fr}}
+
+.top-actions{display:flex;align-items:center;gap:12px}
+.top-actions time{white-space:nowrap}
+.login-options{max-width:760px}
+.login-options .panel{display:grid;align-content:start;gap:12px}
+.login-options .panel p{margin:0}
+.login-options .primary{justify-self:start}
+.login-back{display:inline-block;margin-top:14px;color:var(--accent);font-size:14px;text-decoration:underline}
+@media(max-width:380px){.top-actions time{display:none}}
