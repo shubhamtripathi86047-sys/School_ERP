@@ -20,12 +20,14 @@ from .forms import PublicAdmissionForm
 MODULES = {
     "Admissions and academics": [
         models.AdmissionApplication, models.Student, models.Guardian, models.AcademicYear, models.Term,
-        models.Grade, models.Section, models.Subject, models.Enrollment, models.TeachingAssignment, models.PortalAccess,
+        models.Grade, models.Section, models.Subject, models.Enrollment, models.TeachingAssignment, models.PortalAccess, models.ReenrollmentRequest,
     ],
     "Classes and assessments": [
         models.Classroom, models.TimetableEntry, models.Attendance, models.Homework,
-        models.HomeworkSubmission, models.Exam, models.ExamResult,
+        models.HomeworkSubmission, models.Exam, models.ExamResult, models.CurriculumUnit,
+        models.Coursework, models.CourseworkScore, models.PeriodAttendance,
     ],
+    "Family and student support": [models.FamilyRequest, models.StudentSupportPlan, models.SupportReview, models.CareerGoal],
     "Fees and finance": [models.FeePlan, models.FeeAssessment, models.FeeCharge, models.FeePayment, models.ExpenseCategory, models.Expense],
     "Staff and payroll": [models.Department, models.Staff, models.StaffEmployment, models.StaffAttendance, models.StaffLeave, models.PayrollRun, models.Payslip],
     "Library": [models.Book, models.BookCopy, models.BookLoan],
