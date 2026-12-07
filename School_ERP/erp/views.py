@@ -1,6 +1,8 @@
 from datetime import date
 import json
 
+from django.contrib import messages
+from django.contrib.auth import get_user_model
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError, transaction
@@ -8,7 +10,10 @@ from django.core.exceptions import PermissionDenied
 from django.views.decorators.cache import never_cache
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
-from django.views.decorators.http import require_GET, require_POST
+from django.views.decorators.http import require_GET, require_POST, require_http_methods
+from django.views.decorators.debug import sensitive_post_parameters
+
+from .forms import AccountCreationForm
 
 from .models import Attendance, Exam, FeeCharge, FeePayment, Grade, Guardian, Section, Student, Subject
 
@@ -200,3 +205,24 @@ WRITE_PERMISSIONS = {
     save_payment: ("erp.add_feepayment", "erp.view_feecharge"),
     save_exam: ("erp.add_exam", "erp.add_subject", "erp.add_grade", "erp.add_section"),
 }
+
+
+@sensitive_post_parameters("password1", "password2")
+@login_required(login_url="staff_login")
+@never_cache
+@require_http_methods(["GET", "POST"])
+def create_account(request):
+    if not request.user.is_staff or not request.user.is_superuser:
+        raise PermissionDenied
+    form = AccountCreationForm(request.POST if request.method == "POST" else None)
+    if request.method == "POST" and form.is_valid():
+        try:
+            user = form.create_account(request.user)
+        except IntegrityError:
+            if not get_user_model().objects.filter(username__iexact=form.cleaned_data["username"]).exists():
+                raise
+            form.add_error("username", "This User ID is already in use.")
+        else:
+            messages.success(request, f"Account created for {user.get_username()}.")
+            return redirect("create_account")
+    return render(request, "create_account.html", {"form": form})
