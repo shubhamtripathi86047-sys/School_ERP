@@ -12,6 +12,7 @@ urlpatterns = [
         authentication_form=AdminAuthenticationForm, extra_context={"staff_login": True},
     ), name="staff_login"),
     path("logout/", LogoutView.as_view(), name="sign_out"),
+    path("accounts/create/", views.create_account, name="create_account"),
     path("admin/", admin.site.urls),
     path("modules/", operations.modules, name="modules"),
     path("admissions/", operations.admissions, name="admissions"),
