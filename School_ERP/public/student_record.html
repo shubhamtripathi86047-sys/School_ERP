@@ -1,0 +1,15 @@
+{% extends "workspace.html" %}
+{% block title %}Student record · School ERP{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ student.name }}</h1><p>{{ student.admission }} · Class {{ student.section }}</p></div><a class="quiet" href="{% url 'home' %}#students">Student directory</a></div>
+<div class="module-grid">
+<section class="panel"><h2>Student profile</h2><p>Admission number {{ student.admission }}</p><p>Current section {{ student.section }}</p>{% if student.date_of_birth %}<p>Birth date {{ student.date_of_birth }}</p>{% endif %}</section>
+{% if guardian %}<section class="panel"><h2>Guardian</h2><p>{{ guardian.name }}</p>{% if guardian.phone %}<p>{{ guardian.phone }}</p>{% endif %}{% if guardian.email %}<p>{{ guardian.email }}</p>{% endif %}</section>{% endif %}
+{% if perms.erp.view_enrollment %}<section class="panel"><h2>Enrollment history</h2>
+{% for enrollment in enrollments %}<div class="record-line"><span>{{ enrollment.year }}</span><strong>{{ enrollment.section }}</strong></div>{% empty %}<p>No enrollment records.</p>{% endfor %}
+</section>{% endif %}
+{% if perms.erp.view_attendance %}<section class="panel"><h2>Daily attendance</h2>
+{% for record in attendance %}<div class="record-line"><span>{{ record.day }}</span><strong>{{ record.status }}</strong></div>{% empty %}<p>No attendance records.</p>{% endfor %}
+</section>{% endif %}
+</div>
+{% endblock %}
