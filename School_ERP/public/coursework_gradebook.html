@@ -1,0 +1,23 @@
+{% extends "workspace.html" %}
+{% block title %}Gradebook · School ERP{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ item.title }}</h1><p>{{ item.teaching_assignment }} · {{ item.maximum|floatformat:"-2" }} points · {% if item.published %}Published to families{% else %}Draft{% endif %}</p></div>
+<a class="quiet" href="{% url 'teaching_class' item.teaching_assignment_id %}">Back to class</a></div>
+<section class="panel">
+  <form method="post" class="record-form">
+    {% csrf_token %}
+    <div class="workspace-tools">
+      <button class="primary" name="action" value="scores">Save scores</button>
+      {% if item.published %}<button class="quiet" name="action" value="unpublish" formnovalidate>Return to draft</button>
+      {% else %}<button class="quiet" name="action" value="publish" formnovalidate>Publish saved scores</button>{% endif %}
+    </div>
+    <div class="table-wrap"><table><thead><tr><th scope="col">Student</th><th scope="col">Status</th><th scope="col">Points</th><th scope="col">Feedback</th></tr></thead>
+    <tbody>{% for enrollment, form in rows %}<tr>
+      <th scope="row">{{ enrollment.student }}</th>
+      <td><label class="sr-only" for="{{ form.status.id_for_label }}">Status for {{ enrollment.student.name }}</label>{{ form.status }}{{ form.status.errors }}</td>
+      <td><label class="sr-only" for="{{ form.points.id_for_label }}">Points for {{ enrollment.student.name }}</label>{{ form.points }}{{ form.points.errors }}</td>
+      <td><label class="sr-only" for="{{ form.feedback.id_for_label }}">Feedback for {{ enrollment.student.name }}</label>{{ form.feedback }}{{ form.feedback.errors }}</td>
+    </tr>{% empty %}<tr><td colspan="4">No students enrolled in this class.</td></tr>{% endfor %}</tbody></table></div>
+  </form>
+</section>
+{% endblock %}
