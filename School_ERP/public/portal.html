@@ -6,6 +6,7 @@
 <nav class="student-tabs" aria-label="Students">
 {% for entry in links %}<a class="quiet" href="{% url 'portal_student' entry.student_id %}" {% if entry.pk == link.pk %}aria-current="page"{% endif %}>{{ entry.student.name }}</a>{% endfor %}
 </nav>
+<div class="workspace-tools"><a class="primary" href="{% url 'student_progress' link.student_id %}">Grades, progress and school requests</a></div>
 <div class="module-grid portal-grid">
 <section class="panel"><h2>Announcements</h2>{% for record in announcements %}<article><strong>{{ record.title }}</strong>{{ record.body|linebreaks }}</article>{% empty %}<p>No announcements.</p>{% endfor %}</section>
 <section class="panel"><h2>Upcoming events</h2>{% for record in events %}<p>{{ record.day }} · {{ record.title }}{% if record.location %} · {{ record.location }}{% endif %}</p>{% if record.details %}<p>{{ record.details }}</p>{% endif %}{% empty %}<p>No upcoming events.</p>{% endfor %}</section>
