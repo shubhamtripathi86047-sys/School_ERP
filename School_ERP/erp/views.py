@@ -81,7 +81,7 @@ def records(request):
              "phone": getattr(getattr(student, "guardian", None), "phone", "")}
             for student in students
         ],
-        "attendance": list(Attendance.objects.filter(day=day).values("student", "status")),
+        "attendance": list(Attendance.objects.filter(day=day).values("student", "status", "source")),
         "fees": [
             {"id": fee.pk, "student": fee.student_id, "title": fee.title,
              "amount": fee.amount, "due": fee.due, "paid": hasattr(fee, "payment")}
@@ -128,7 +128,13 @@ def save_attendance(data):
         if not isinstance(entry, dict) or entry.get("status") not in Attendance.Status.values:
             raise InputError("Invalid attendance status.")
         student = record_by_id(Student, entry.get("student"))
-        Attendance.objects.update_or_create(student=student, day=day, defaults={"status": entry["status"]})
+        record, created = Attendance.objects.select_for_update().get_or_create(
+            student=student, day=day, defaults={"status": entry["status"]},
+        )
+        if not created and record.status != entry["status"]:
+            record.status = entry["status"]
+            record.source = Attendance.Source.MANUAL
+            record.save(update_fields=["status", "source"])
 
 
 def save_fee(data):
