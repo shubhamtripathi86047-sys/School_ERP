@@ -30,3 +30,16 @@ body.workspace{display:block}
 .certificate{max-width:780px;margin:auto;text-align:center;padding:55px 24px}.certificate h1,.certificate h2{margin:18px 0}
 .sidebar nav{overflow:auto}
 @media print{.workspace-bar{display:none}.workspace-content{padding:0}.certificate{border:0}}
+
+.face-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}
+.face-controls{display:grid;gap:14px}
+.face-camera video{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#11192b;border-radius:10px;margin:12px 0;transform:scaleX(-1)}
+.face-actions{display:flex;gap:8px;flex-wrap:wrap}
+.face-controls form{display:grid;gap:10px}
+.face-controls details summary{font-weight:700;cursor:pointer}
+.face-controls details form{margin-top:12px}
+.face-consent{display:flex;gap:8px;align-items:start}
+.face-consent input{margin:3px 0 0;flex:none}
+#face-status{margin:0;color:#195a36}
+#face-status.error{color:#9b2134}
+@media(max-width:720px){.face-layout{grid-template-columns:1fr}}
