@@ -39,6 +39,13 @@ STATIC_URL = "/static/"
 STATICFILES_DIRS = [BASE_DIR / "public" / "assets"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": f"django.contrib.auth.password_validation.{validator}"}
+    for validator in (
+        "UserAttributeSimilarityValidator", "MinimumLengthValidator",
+        "CommonPasswordValidator", "NumericPasswordValidator",
+    )
+]
 LOGIN_URL = "sign_in"
 LOGOUT_REDIRECT_URL = "sign_in"
 
