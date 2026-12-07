@@ -1,8 +1,9 @@
 {% extends "workspace.html" %}
 {% block title %}Sign in · School ERP{% endblock %}
 {% block content %}
-<div class="page-head"><h1>Family portal sign-in</h1></div>
+<div class="page-head"><h1>{% if staff_login %}Admin / Staff Login{% else %}Family portal sign-in{% endif %}</h1></div>
 <section class="panel form-panel">
 <form method="post">{% csrf_token %}{{ form.as_p }}<input type="hidden" name="next" value="{{ next }}"><button class="primary">Sign in</button></form>
+  <a class="login-back" href="{% url 'sign_in' %}">Back to login options</a>
 </section>
 {% endblock %}
