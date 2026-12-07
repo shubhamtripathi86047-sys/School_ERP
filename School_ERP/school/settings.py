@@ -39,7 +39,8 @@ STATIC_URL = "/static/"
 STATICFILES_DIRS = [BASE_DIR / "public" / "assets"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
-LOGIN_URL = "/admin/login/"
+LOGIN_URL = "sign_in"
+LOGOUT_REDIRECT_URL = "sign_in"
 
 FACE_ATTENDANCE_ENABLED = os.getenv("FACE_ATTENDANCE_ENABLED", "1" if DEBUG else "0") == "1"
 FACE_ATTENDANCE_KEY = os.getenv("FACE_ATTENDANCE_KEY", "")
