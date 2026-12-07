@@ -1,0 +1,25 @@
+{% extends "workspace.html" %}
+{% load static %}
+{% block title %}Create account · School ERP{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Create account</h1></div>
+<section class="panel form-panel">
+  <form method="post" id="account-form" class="account-form">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="account-field">{{ form.role.as_field_group }}</div>
+    <div class="account-field">{{ form.username.as_field_group }}</div>
+    <div class="account-field">{{ form.password1.as_field_group }}</div>
+    <div class="account-field">{{ form.password2.as_field_group }}</div>
+    <div class="account-field" data-account-roles="parent student">{{ form.student.as_field_group }}</div>
+    <fieldset data-account-roles="staff">
+      <legend>{{ form.staff_groups.label }}</legend>
+      {{ form.staff_groups.errors }}
+      <div class="helptext" id="{{ form.staff_groups.auto_id }}_helptext">{{ form.staff_groups.help_text }}</div>
+      {{ form.staff_groups }}
+    </fieldset>
+    <button type="submit" class="primary">Create account</button>
+  </form>
+</section>
+<script src="{% static 'account-form.js' %}" defer></script>
+{% endblock %}
