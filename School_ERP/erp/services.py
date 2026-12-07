@@ -52,3 +52,24 @@ def prepare_payroll(run_id):
         )
         count += created
     return count
+
+@transaction.atomic
+def approve_reenrollment(request_id):
+    application = models.ReenrollmentRequest.objects.select_for_update().get(pk=request_id)
+    if application.status != "pending" or application.target_section_id is None:
+        return False
+    if application.target_year.starts_on <= application.enrollment.year.ends_on:
+        return False
+    student = models.Student.objects.select_for_update().get(pk=application.enrollment.student_id)
+    enrollment, created = models.Enrollment.objects.get_or_create(
+        student=student, year=application.target_year, defaults={"section": application.target_section},
+    )
+    if not created and enrollment.section_id != application.target_section_id:
+        return False
+    from django.utils import timezone
+    if application.target_year.starts_on <= timezone.localdate() <= application.target_year.ends_on:
+        student.section = enrollment.section
+        student.save(update_fields=["section"])
+    application.status = "approved"
+    application.save(update_fields=["status"])
+    return True
