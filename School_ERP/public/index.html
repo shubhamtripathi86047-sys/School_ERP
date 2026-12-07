@@ -23,7 +23,7 @@
 <main>
   <header class="top"><span>Administration <b>/</b> <strong id="crumb">Overview</strong></span><time id="today"></time></header>
   <div id="notice" role="status" hidden></div>
-  <section id="view" aria-label="Current module"></section>
+  <section id="view" aria-label="Current module"{% if perms.erp.mark_face_attendance or perms.erp.add_faceprofile or perms.erp.delete_faceprofile %} data-face-url="{% url 'face_attendance' %}"{% endif %}></section>
 </main>
 <dialog id="dialog" aria-labelledby="form-title">
   <form id="editor">{% csrf_token %}
