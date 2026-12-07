@@ -154,7 +154,7 @@ class FeeAssessmentAdmin(admin.ModelAdmin):
 
 
 admin.site.register([
-    models.AcademicYear, models.Grade, models.Section, models.Subject, models.Staff,
+    models.AcademicYear, models.Grade, models.Section, models.Subject,
     models.Guardian, models.Enrollment, models.TeachingAssignment, models.FeePayment,
     models.FeeCharge, models.Exam, models.Term, models.PortalAccess, models.Classroom,
     models.TimetableEntry, models.Homework, models.HomeworkSubmission, models.ExpenseCategory,
@@ -183,3 +183,65 @@ class PayrollRunAdmin(admin.ModelAdmin):
     def has_prepare_permission(self, request):
         return request.user.has_perms(["erp.change_payrollrun", "erp.view_staffemployment", "erp.add_payslip"])
 
+
+@admin.register(models.ReenrollmentRequest)
+class ReenrollmentAdmin(admin.ModelAdmin):
+    list_display = ("enrollment", "target_year", "target_section", "status", "submitted_at")
+    list_filter = ("target_year", "status")
+    readonly_fields = ("enrollment", "target_year", "requested_by", "status", "submitted_at")
+    actions = ("approve_requests", "decline_requests")
+
+    def has_add_permission(self, request):
+        return False
+
+    def get_readonly_fields(self, request, obj=None):
+        if obj and obj.status != "pending":
+            return (*self.readonly_fields, "target_section")
+        return self.readonly_fields
+
+    @admin.action(description="Approve and create enrollment", permissions=["approve"])
+    def approve_requests(self, request, queryset):
+        count = sum(services.approve_reenrollment(pk) for pk in queryset.values_list("pk", flat=True))
+        self.message_user(request, f"Approved {count} requests. Pending requests need a valid target section and year.")
+
+    def has_approve_permission(self, request):
+        return request.user.has_perms(["erp.change_reenrollmentrequest", "erp.add_enrollment", "erp.change_student"])
+
+    @admin.action(description="Decline pending requests", permissions=["change"])
+    def decline_requests(self, request, queryset):
+        count = queryset.filter(status="pending").update(status="declined")
+        self.message_user(request, f"Declined {count} requests.")
+
+
+@admin.register(models.FamilyRequest)
+class FamilyRequestAdmin(admin.ModelAdmin):
+    list_display = ("subject", "student", "submitted_at", "closed")
+    list_filter = ("closed",)
+    readonly_fields = ("sender", "student", "subject", "message", "submitted_at")
+
+    def has_add_permission(self, request):
+        return False
+
+
+@admin.register(models.Coursework)
+class CourseworkAdmin(admin.ModelAdmin):
+    list_display = ("title", "teaching_assignment", "due", "maximum", "published")
+    list_filter = ("published", "term")
+
+    def get_readonly_fields(self, request, obj=None):
+        return ("teaching_assignment", "maximum") if obj and obj.scores.exists() else ()
+
+
+admin.site.register([
+    models.CurriculumUnit, models.CourseworkScore, models.PeriodAttendance,
+    models.StudentSupportPlan, models.SupportReview, models.CareerGoal,
+])
+
+@admin.register(models.Staff)
+class StaffAdmin(admin.ModelAdmin):
+    list_display = ("name", "employee_number", "role", "user")
+    list_filter = ("role",)
+    search_fields = ("name", "employee_number")
+
+    def get_readonly_fields(self, request, obj=None):
+        return () if request.user.is_superuser else ("user",)
