@@ -70,3 +70,23 @@ For a family account, create a Django user and add a **Portal access** entry for
 The project records payments and payroll status locally. Live payment settlement, bank transfers, SMS/email delivery and video-class integrations require external services and are outside this implementation.
 
 Module scope was informed by the [Frappe Education documentation](https://docs.frappe.io/education/introduction) and the [Fedena module catalog](https://fedena.com/feature-tour).
+
+## Optional face attendance kiosk
+
+Install the optional recognition dependencies, download the checksummed model files and apply the attendance migration:
+
+```powershell
+& $python -m pip install -r requirements-face.txt
+& $python manage.py setup_face_attendance
+& $python manage.py migrate
+```
+
+Open **Attendance → Face attendance**. An authorized staff member opens **Manage face enrollment**, selects the student, verifies their identity and guardian consent, enters the consent record reference, starts the camera and captures enrollment. At check-in, staff select the section and the student looks at the camera and selects **Mark my attendance**. The check-in writes today's local register once. A low-confidence or ambiguous match requires manual marking, and a prior staff-marked absence is sent back to staff for review.
+
+Use a supervised kiosk and a dedicated staff account with **Can operate the face attendance kiosk**. Enrollment requires **Can add face profile** plus **Can view student**. Removal requires **Can delete face profile** plus **Can view student**. Parents or students can opt for manual attendance. The browser needs camera permission on localhost or HTTPS. This implementation uses still-image comparison and cannot reliably distinguish a live person from a photograph or replay. Validate matching performance across your student population and lighting before any school deployment.
+
+Only encrypted numeric templates and enrollment metadata are retained. Camera frames are processed in memory and are excluded from the database, file storage and application logs. **Remove face profile** withdraws enrollment immediately. Profiles expire after one year. Schedule `python manage.py purge_expired_face_profiles` to remove expired profiles and apply the same retention policy to backups.
+
+The local development key and model files are under ignored `data/face-attendance/`. For a deployed instance, use `FACE_ATTENDANCE_ENABLED=1`, supply a Fernet key through `FACE_ATTENDANCE_KEY` in your secret manager, and serve the kiosk over HTTPS. Keep the same key across processes and backups or affected students must re-enroll. An optional `FACE_ATTENDANCE_MODEL_DIR` overrides the model location. Give the kiosk a shared Django cache when running multiple workers so its scan rate limit applies consistently. Keep request bodies out of reverse-proxy and monitoring logs.
+
+Models: [OpenCV YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) and [OpenCV SFace](https://github.com/opencv/opencv_zoo/tree/main/models/face_recognition_sface).
