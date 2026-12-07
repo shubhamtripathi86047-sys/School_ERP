@@ -122,7 +122,7 @@ class CertificateAdmin(admin.ModelAdmin):
 
 @admin.register(models.Attendance)
 class AttendanceAdmin(admin.ModelAdmin):
-    list_display = ("student", "day", "status")
+    list_display = ("student", "day", "status", "source")
     list_filter = ("day", "status")
     search_fields = ("student__name", "student__admission")
 
