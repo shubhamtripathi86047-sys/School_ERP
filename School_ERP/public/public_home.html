@@ -1,0 +1,51 @@
+{% extends "public_base.html" %}
+{% load static %}
+{% block title %}School ERP · School, classroom and family{% endblock %}
+{% block content %}
+<section class="public-hero">
+  <div class="public-wrap public-hero-inner">
+    <div class="public-hero-copy">
+      <h1>Bring your<br class="hero-break"> school together.</h1>
+      <p>Manage school operations, support teachers and keep families informed from one platform.</p>
+      <div class="public-actions">
+        <a class="site-button site-button--solid" href="{% url 'staff_login' %}">Admin / Staff Login <span aria-hidden="true">↗</span></a>
+        <a class="site-button site-button--outline" href="{% url 'portal_login' %}">Parent / Student Login</a>
+      </div>
+    </div>
+    <div class="public-hero-media">
+      <img class="classroom-photo" src="{% static 'school-classroom.webp' %}" width="1280" height="960" alt="Teacher helping two students work together in an Indian classroom" fetchpriority="high">
+    </div>
+  </div>
+</section>
+<section class="public-platform public-wrap" id="platform">
+  <div class="public-section-head">
+    <h2>One platform for the whole school</h2>
+  </div>
+  <div class="public-feature-grid">
+    <article class="public-feature">
+      <span class="feature-symbol feature-symbol--admin" aria-hidden="true">▦</span>
+      <h3>School administration</h3>
+      <p>Manage admissions, student records, attendance, fees, payroll and campus services.</p>
+      <a href="{% url 'staff_login' %}">Open staff workspace <span aria-hidden="true">↗</span></a>
+    </article>
+    <article class="public-feature">
+      <span class="feature-symbol feature-symbol--teaching" aria-hidden="true">▤</span>
+      <h3>Teaching and learning</h3>
+      <p>Organize classes, keep a gradebook, publish results and review attendance patterns.</p>
+      <a href="{% if request.user.is_staff %}{% url 'classroom' %}{% else %}{% url 'staff_login' %}?next={% url 'classroom' %}{% endif %}">Open teaching workspace <span aria-hidden="true">↗</span></a>
+    </article>
+    <article class="public-feature">
+      <span class="feature-symbol feature-symbol--family" aria-hidden="true">◎</span>
+      <h3>Families and students</h3>
+      <p>Check school updates, homework, grades and fees from the family portal.</p>
+      <a href="{% url 'portal_login' %}">Open family portal <span aria-hidden="true">↗</span></a>
+    </article>
+  </div>
+</section>
+<section class="public-wrap">
+  <div class="admissions-band">
+    <div><h2>Applying to the school?</h2><p>Check whether applications are open for the upcoming academic year.</p></div>
+    <a class="site-button site-button--solid" href="{% url 'admissions' %}">View admissions <span aria-hidden="true">↗</span></a>
+  </div>
+</section>
+{% endblock %}
