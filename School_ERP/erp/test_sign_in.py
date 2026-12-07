@@ -16,7 +16,11 @@ class SignInTests(TestCase):
         PortalAccess.objects.create(user=self.family, student=student, relationship="guardian")
 
     def test_login_options_and_staff_sign_in(self):
-        self.assertRedirects(self.client.get("/"), "/login/?next=/")
+        landing = self.client.get("/")
+        self.assertContains(landing, "Bring your")
+        self.assertContains(landing, "school-classroom.webp")
+        self.assertContains(landing, reverse("staff_login"))
+        self.assertContains(landing, reverse("portal_login"))
         chooser = self.client.get(reverse("sign_in"))
         self.assertContains(chooser, "Admin / Staff Login")
         self.assertContains(chooser, "Parent / Student Login")
