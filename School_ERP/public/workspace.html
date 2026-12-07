@@ -10,7 +10,7 @@
 <header class="workspace-bar">
   <a class="brand" href="{% if request.user.is_staff %}{% url 'home' %}{% elif request.user.is_authenticated %}{% url 'portal' %}{% else %}{% url 'sign_in' %}{% endif %}"><span class="mark">✦</span><span>School ERP</span></a>
   <nav aria-label="Workspace">
-    {% if request.user.is_staff %}<a href="{% url 'home' %}">Dashboard</a><a href="{% url 'modules' %}">Modules</a>{% endif %}
+    {% if request.user.is_staff %}<a href="{% url 'home' %}">Dashboard</a><a href="{% url 'modules' %}">Modules</a>{% if request.user.is_superuser or request.user.staff.role == 'teacher' %}<a href="{% url 'classroom' %}">Teaching</a>{% endif %}{% endif %}
     {% if request.user.is_staff and request.user.is_superuser %}<a href="{% url 'create_account' %}">Create account</a>{% endif %}
     <a href="{% url 'admissions' %}">Admissions</a>
     <a href="{% url 'portal' %}">Family portal</a>
