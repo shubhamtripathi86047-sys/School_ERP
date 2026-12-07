@@ -43,7 +43,7 @@ The provisioned Windows workspace can start its local MariaDB instance and Djang
 powershell -NoProfile -ExecutionPolicy Bypass -File .\run-local.ps1
 ```
 
-Open http://127.0.0.1:8000/login/ and choose Admin / Staff Login or Parent / Student Login. Both workspaces have a Logout button. The initial admin login is stored in the ignored local file `data/admin-login.txt`. To create another admin interactively, pass `-CreateAdmin`.
+Open http://127.0.0.1:8000/ to see the public homepage, then choose Admin / Staff Login or Parent / Student Login. Both workspaces have a Logout button. The initial admin login is stored in the ignored local file `data/admin-login.txt`. To create another admin interactively, pass `-CreateAdmin`.
 
 ## ERP modules
 
