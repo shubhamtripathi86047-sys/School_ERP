@@ -1,0 +1,64 @@
+{% extends "workspace.html" %}
+{% load static %}
+{% block title %}Face attendance · School ERP{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Face attendance</h1><p>{{ today|date:"l, j F Y" }} · Staff-supervised check-in</p></div>
+  <a class="quiet" href="{% url 'home' %}#attendance">Manual register</a>
+</div>
+{% if setup_error %}<p role="status" class="panel">{{ setup_error }}</p>{% endif %}
+<div id="face-attendance" class="face-layout" data-scan-url="{% url 'face_scan' %}" data-profile-url="{% url 'face_profile' %}">
+  {% if not setup_error and can_mark or not setup_error and can_enroll %}
+  <section class="panel face-camera">
+    <h2>Camera</h2>
+    <video id="face-video" autoplay muted playsinline aria-label="Live camera preview"></video>
+    <div class="face-actions">
+      <button type="button" id="camera-start" class="quiet">Start camera</button>
+      <button type="button" id="camera-stop" class="quiet" disabled>Stop camera</button>
+    </div>
+    <p>Use good lighting and keep only one face in the frame.</p>
+  </section>
+  {% endif %}
+  <div class="face-controls">
+    {% if can_mark and not setup_error %}
+    <form id="face-scan" class="panel">
+      {% csrf_token %}
+      <h2>Student check-in</h2>
+      <label for="face-section">Class section</label>
+      <select id="face-section" name="section" required>
+        <option value="">Choose a section</option>
+        {% for section in sections %}<option value="{{ section.pk }}">{{ section }}</option>{% endfor %}
+      </select>
+      <button class="primary" disabled>Mark my attendance</button>
+    </form>
+    {% endif %}
+    {% if can_enroll or can_revoke %}
+    <details class="panel">
+      <summary>Manage face enrollment</summary>
+      <form id="face-profile">
+        {% csrf_token %}
+        <label for="face-student">Student</label>
+        <select id="face-student" name="student" required>
+          <option value="">Choose a student</option>
+          {% for student in students %}
+          <option value="{{ student.pk }}" data-label="{{ student.name }} · {{ student.admission }} · {{ student.section }}">{{ student.name }} · {{ student.admission }} · {{ student.section }}{% if student.face_profile %} · {% if student.face_profile.expires_on < today %}Expired{% else %}Enrolled{% endif %}{% endif %}</option>
+          {% endfor %}
+        </select>
+        {% if can_enroll and not setup_error %}
+        <label for="consent-reference">Guardian consent record reference</label>
+        <input id="consent-reference" maxlength="100" placeholder="Consent record ID" autocomplete="off">
+        <label class="face-consent"><input type="checkbox" id="consent-confirmed"> I verified guardian consent and confirmed the student’s identity.</label>
+        {% endif %}
+        <div class="face-actions">
+          {% if can_enroll and not setup_error %}<button class="primary" value="enroll" disabled>Capture enrollment</button>{% endif %}
+          {% if can_revoke %}<button class="quiet" value="revoke">Remove face profile</button>{% endif %}
+        </div>
+        <p>Enroll only with verified consent. Profiles expire after one year and can be removed sooner.</p>
+      </form>
+    </details>
+    {% endif %}
+    <p id="face-status" class="panel" role="status" aria-live="polite" hidden></p>
+  </div>
+</div>
+<script src="{% static 'face-attendance.js' %}" defer></script>
+{% endblock %}
