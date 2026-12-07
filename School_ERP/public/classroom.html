@@ -1,0 +1,16 @@
+{% extends "workspace.html" %}
+{% block title %}Teaching · School ERP{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Teaching workspace</h1><p>Open a class to manage its roster, coursework and period attendance.</p></div></div>
+<div class="module-grid">
+{% for assignment in assignments %}
+<section class="panel teaching-card">
+  <h2>{{ assignment.subject }} · {{ assignment.section }}</h2>
+  <p>{{ assignment.year }} · {{ assignment.staff }}</p>
+  <a class="primary" href="{% url 'teaching_class' assignment.pk %}">Open class</a>
+</section>
+{% empty %}
+<section class="panel"><p>Assign a staff member and subject to a section to open its class workspace.</p>{% if request.user.is_superuser %}<a class="quiet" href="{% url 'admin:erp_teachingassignment_add' %}">Add teaching assignment</a>{% endif %}</section>
+{% endfor %}
+</div>
+{% endblock %}
