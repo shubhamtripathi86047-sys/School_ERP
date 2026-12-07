@@ -1,35 +1,56 @@
-﻿<!doctype html>
+﻿{% load static %}
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>School ERP</title>
-<link rel="stylesheet" href="/static/styles.css">
-<script src="/static/app.js" defer></script>
+<meta name="theme-color" content="#211747">
+<title>Overview · School ERP</title>
+<link rel="stylesheet" href="{% static 'styles.css' %}">
+<link rel="stylesheet" href="{% static 'front.css' %}">
+<script src="{% static 'app.js' %}" defer></script>
 </head>
-<body>
+<body class="erp-dashboard">
+<a class="skip-link" href="#view">Skip to content</a>
 <aside class="sidebar">
-  <a class="brand" href="#dashboard"><span class="mark">✦</span><span>School ERP<small>School administration</small></span></a>
-  <nav aria-label="Modules">
-    <a href="#dashboard"><span>▦</span> Overview</a>
-    <a href="#students"><span>♙</span> Students</a>
-    <a href="#attendance"><span>✓</span> Attendance</a>
-    <a href="#fees"><span>₹</span> Fees</a>
-    <a href="#exams"><span>▤</span> Exams</a>
-    {% if request.user.is_superuser or request.user.staff.role == 'teacher' %}<a href="{% url 'classroom' %}"><span aria-hidden="true">&#9783;</span> Teaching</a>{% endif %}
-    <a href="{% url 'attendance_watch' %}"><span aria-hidden="true">&#8599;</span> Attendance watch</a>
-    <a href="{% url 'modules' %}"><span>▧</span> All modules</a>
-    {% if request.user.is_superuser %}<a href="{% url 'create_account' %}"><span aria-hidden="true">+</span> Create account</a>{% endif %}
+  <a class="site-brand" href="#dashboard">
+    <span class="site-symbol" aria-hidden="true"><span></span><span></span><span></span></span>
+    <span>School ERP</span>
+  </a>
+  <nav aria-label="School workspace">
+    <div class="workspace-nav-group">
+      <p>School</p>
+      <a href="#dashboard"><span aria-hidden="true">▦</span> Overview</a>
+      <a href="#students"><span aria-hidden="true">♙</span> Students</a>
+      <a href="#attendance"><span aria-hidden="true">✓</span> Attendance</a>
+      <a href="#fees"><span aria-hidden="true">₹</span> Fees</a>
+      <a href="#exams"><span aria-hidden="true">▤</span> Exams</a>
+    </div>
+    <div class="workspace-nav-group">
+      <p>Workspaces</p>
+      {% if request.user.is_superuser or request.user.staff.role == 'teacher' %}<a href="{% url 'classroom' %}"><span aria-hidden="true">▧</span> Teaching</a>{% endif %}
+      <a href="{% url 'attendance_watch' %}"><span aria-hidden="true">↗</span> Attendance watch</a>
+      <a href="{% url 'modules' %}"><span aria-hidden="true">⊞</span> All modules</a>
+      {% if request.user.is_superuser %}<a href="{% url 'create_account' %}"><span aria-hidden="true">+</span> Create account</a>{% endif %}
+    </div>
   </nav>
-  <div class="profile"><span class="avatar">SA</span><span>{{ request.user.get_username }}<small><a href="{% url 'admin:index' %}">Administration</a></small></span></div>
+  <div class="profile">
+    <span class="avatar" aria-hidden="true">{{ request.user.get_username|first|upper }}</span>
+    <span>{{ request.user.get_username }}<small><a href="{% url 'admin:index' %}">Administration ↗</a></small></span>
+  </div>
 </aside>
 <main>
-  <header class="top"><span>Administration <b>/</b> <strong id="crumb">Overview</strong></span><div class="top-actions">
-    <time id="today"></time>
-    <form method="post" action="{% url 'sign_out' %}">{% csrf_token %}<button class="quiet">Logout</button></form>
-  </div></header>
+  <header class="top">
+    <span>Workspace <b>/</b> <strong id="crumb">Overview</strong></span>
+    <div class="top-actions">
+      <time id="today"></time>
+      <form method="post" action="{% url 'sign_out' %}">{% csrf_token %}<button class="quiet">Logout</button></form>
+    </div>
+  </header>
   <div id="notice" role="status" hidden></div>
-  <section id="view" aria-label="Current module"{% if perms.erp.mark_face_attendance or perms.erp.add_faceprofile or perms.erp.delete_faceprofile %} data-face-url="{% url 'face_attendance' %}"{% endif %}></section>
+  <section id="view" aria-label="Current module" data-modules-url="{% url 'modules' %}"{% if perms.erp.mark_face_attendance or perms.erp.add_faceprofile or perms.erp.delete_faceprofile %} data-face-url="{% url 'face_attendance' %}"{% endif %}>
+    <p>Loading workspace…</p>
+  </section>
 </main>
 <dialog id="dialog" aria-labelledby="form-title">
   <form id="editor">{% csrf_token %}
@@ -41,7 +62,3 @@
 </dialog>
 </body>
 </html>
-
-
-
-
