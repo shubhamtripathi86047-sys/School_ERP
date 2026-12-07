@@ -65,7 +65,7 @@ Open **All modules** from the dashboard. The module directory shows the records 
 
 Run `python manage.py setup_erp_roles` after migrating to provision the nine ERP staff groups. Set **Staff status** on staff accounts and assign the groups they need in Django Admin. The combined dashboard requires view permissions for all records it displays. Staff with narrower access use the module directory.
 
-For a family account, create a Django user and add a **Portal access** entry for each linked student. A student link supports homework submissions, and a guardian link provides read access. Both can view published results, their own fee history and attendance, and class activities from the [family portal](http://127.0.0.1:8000/portal/). Public applications live at [Admissions](http://127.0.0.1:8000/admissions/).
+As a superuser, open **Create account** to set a User ID and password for a Parent, Student, Staff or Administrator. Parent and Student accounts require a linked student. Additional children can be added to a family account through **Portal access** in Django Admin. A student link supports homework submissions, and a guardian link provides read access. Both can view published results, their own fee history and attendance, and class activities from the [family portal](http://127.0.0.1:8000/portal/). Public applications live at [Admissions](http://127.0.0.1:8000/admissions/).
 
 The project records payments and payroll status locally. Live payment settlement, bank transfers, SMS/email delivery and video-class integrations require external services and are outside this implementation.
 
