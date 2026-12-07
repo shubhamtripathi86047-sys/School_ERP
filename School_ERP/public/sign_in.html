@@ -1,0 +1,17 @@
+{% extends "workspace.html" %}
+{% block title %}Login · School ERP{% endblock %}
+{% block content %}
+<div class="page-head"><h1>School ERP login</h1></div>
+<div class="module-grid login-options">
+  <section class="panel">
+    <h2>Admin / Staff</h2>
+    <p>Manage attendance, students, fees and other school modules.</p>
+    <a class="primary" href="{% url 'staff_login' %}">Admin / Staff Login</a>
+  </section>
+  <section class="panel">
+    <h2>Parent / Student</h2>
+    <p>View attendance, homework, results and fees in the family portal.</p>
+    <a class="primary" href="{% url 'portal_login' %}">Parent / Student Login</a>
+  </section>
+</div>
+{% endblock %}
