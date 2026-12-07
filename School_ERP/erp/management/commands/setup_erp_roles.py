@@ -6,7 +6,7 @@ from erp import models
 
 
 ROLES = {
-    "Admissions": (models.AdmissionApplication, models.Student, models.Guardian, models.Enrollment, models.PortalAccess),
+    "Admissions": (models.AdmissionApplication, models.Student, models.Guardian, models.Enrollment, models.PortalAccess, models.ReenrollmentRequest),
     "Academics": (
         models.AcademicYear, models.Term, models.Grade, models.Section, models.Subject, models.Student,
         models.TeachingAssignment, models.Classroom, models.TimetableEntry, models.Attendance,
