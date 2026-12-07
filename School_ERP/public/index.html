@@ -21,7 +21,10 @@
   <div class="profile"><span class="avatar">SA</span><span>{{ request.user.get_username }}<small><a href="{% url 'admin:index' %}">Administration</a></small></span></div>
 </aside>
 <main>
-  <header class="top"><span>Administration <b>/</b> <strong id="crumb">Overview</strong></span><time id="today"></time></header>
+  <header class="top"><span>Administration <b>/</b> <strong id="crumb">Overview</strong></span><div class="top-actions">
+    <time id="today"></time>
+    <form method="post" action="{% url 'sign_out' %}">{% csrf_token %}<button class="quiet">Logout</button></form>
+  </div></header>
   <div id="notice" role="status" hidden></div>
   <section id="view" aria-label="Current module"{% if perms.erp.mark_face_attendance or perms.erp.add_faceprofile or perms.erp.delete_faceprofile %} data-face-url="{% url 'face_attendance' %}"{% endif %}></section>
 </main>
