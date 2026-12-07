@@ -16,6 +16,8 @@
     <a href="#attendance"><span>✓</span> Attendance</a>
     <a href="#fees"><span>₹</span> Fees</a>
     <a href="#exams"><span>▤</span> Exams</a>
+    {% if request.user.is_superuser or request.user.staff.role == 'teacher' %}<a href="{% url 'classroom' %}"><span aria-hidden="true">&#9783;</span> Teaching</a>{% endif %}
+    <a href="{% url 'attendance_watch' %}"><span aria-hidden="true">&#8599;</span> Attendance watch</a>
     <a href="{% url 'modules' %}"><span>▧</span> All modules</a>
     {% if request.user.is_superuser %}<a href="{% url 'create_account' %}"><span aria-hidden="true">+</span> Create account</a>{% endif %}
   </nav>
