@@ -1,7 +1,11 @@
 ﻿{% extends "workspace.html" %}
 {% block title %}Modules · School ERP{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>School modules</h1><p>Manage academic, financial and campus records.</p></div><a class="quiet" href="{% url 'admin:index' %}">Administration</a></div>
+<div class="page-head"><div><h1>School modules</h1><p>Manage academic, financial and campus records.</p></div><div class="face-actions">
+  {% if perms.erp.mark_face_attendance or perms.erp.add_faceprofile or perms.erp.delete_faceprofile %}
+  <a class="quiet" href="{% url 'face_attendance' %}">Face attendance</a>
+  {% endif %}
+  <a class="quiet" href="{% url 'admin:index' %}">Administration</a></div></div>
 <div class="module-grid">
 {% for heading, links in groups.items %}
   <section class="panel module-card">
