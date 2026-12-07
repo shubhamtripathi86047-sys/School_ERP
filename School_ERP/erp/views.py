@@ -65,10 +65,17 @@ def sign_in(request):
     return render(request, "sign_in.html")
 
 
-@login_required(login_url="sign_in")
+@never_cache
+@require_GET
+def public_home(request):
+    return render(request, "public_home.html")
+
+
 @never_cache
 @require_GET
 def home(request):
+    if not request.user.is_authenticated:
+        return public_home(request)
     if not request.user.is_staff:
         return redirect("portal")
     if not request.user.has_perms(DASHBOARD_PERMISSIONS):
