@@ -120,6 +120,11 @@ class Attendance(models.Model):
         ABSENT = "Absent"
         LATE = "Late"
 
+    class Source(models.TextChoices):
+        MANUAL = "manual", "Manual"
+        FACE = "face", "Face check-in"
+
+    source = models.CharField(max_length=6, choices=Source.choices, default=Source.MANUAL)
     student = models.ForeignKey(Student, on_delete=models.CASCADE)
     day = models.DateField(db_index=True)
     status = models.CharField(max_length=7, choices=Status.choices)
@@ -650,3 +655,16 @@ class PayrollRun(models.Model):
     def __str__(self):
         return f"{self.month:%Y-%m}"
 
+
+
+class FaceProfile(models.Model):
+    student = models.OneToOneField(Student, on_delete=models.CASCADE, related_name="face_profile")
+    template = models.BinaryField(editable=False)
+    consent_reference = models.CharField(max_length=100)
+    enrolled_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    enrolled_at = models.DateTimeField(auto_now=True)
+    expires_on = models.DateField(db_index=True)
+
+    class Meta:
+        default_permissions = ("add", "delete", "view")
+        permissions = [("mark_face_attendance", "Can operate the face attendance kiosk")]
