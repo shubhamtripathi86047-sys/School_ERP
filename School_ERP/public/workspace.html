@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}School ERP{% endblock %}</title>
   {% load static %}<link rel="stylesheet" href="{% static 'styles.css' %}">
+  <link rel="stylesheet" href="{% static 'front.css' %}">
 </head>
 <body class="workspace">
 <header class="workspace-bar">
-  <a class="brand" href="{% if request.user.is_staff %}{% url 'home' %}{% elif request.user.is_authenticated %}{% url 'portal' %}{% else %}{% url 'sign_in' %}{% endif %}"><span class="mark">✦</span><span>School ERP</span></a>
+  <a class="brand" href="{% if request.user.is_staff %}{% url 'home' %}{% elif request.user.is_authenticated %}{% url 'portal' %}{% else %}{% url 'sign_in' %}{% endif %}"><span class="site-symbol" aria-hidden="true"><span></span><span></span><span></span></span><span>School ERP</span></a>
   <nav aria-label="Workspace">
     {% if request.user.is_staff %}<a href="{% url 'home' %}">Dashboard</a><a href="{% url 'modules' %}">Modules</a>{% if request.user.is_superuser or request.user.staff.role == 'teacher' %}<a href="{% url 'classroom' %}">Teaching</a>{% endif %}{% endif %}
     {% if request.user.is_staff and request.user.is_superuser %}<a href="{% url 'create_account' %}">Create account</a>{% endif %}
