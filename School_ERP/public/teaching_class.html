@@ -1,0 +1,20 @@
+{% extends "workspace.html" %}
+{% block title %}Class workspace · School ERP{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ assignment.subject }} · {{ assignment.section }}</h1><p>{{ assignment.year }} · {{ assignment.staff }}</p></div><a class="quiet" href="{% url 'classroom' %}">All classes</a></div>
+<div class="module-grid">
+<section class="panel">
+  <h2>Gradebook</h2>
+  {% for item in items %}
+  <div class="record-line"><div><strong>{{ item.title }}</strong><p>{{ item.due }} · {{ item.maximum|floatformat:"-2" }} points · {% if item.published %}Published{% else %}Draft{% endif %}</p></div><a class="quiet" href="{% url 'coursework_gradebook' item.pk %}">Scores</a></div>
+  {% empty %}<p>No coursework yet.</p>{% endfor %}
+</section>
+<section class="panel form-panel"><h2>Create coursework</h2><form method="post" class="record-form">{% csrf_token %}{{ form.as_p }}<button class="primary">Create draft</button></form></section>
+<section class="panel">
+  <h2>Period registers</h2>
+  {% for period in periods %}<div class="record-line"><div><strong>{{ period.get_weekday_display }} · {{ period.starts_at }}</strong><p>{{ period.classroom }}</p></div><a class="quiet" href="{% url 'period_register' period.pk %}">Open register</a></div>
+  {% empty %}<p>No periods scheduled.</p>{% endfor %}
+</section>
+<section class="panel"><h2>Roster</h2>{% for enrollment in roster %}<div class="record-line"><span>{{ enrollment.student.name }}</span><small>{{ enrollment.student.admission }}</small></div>{% empty %}<p>No students enrolled for this year and section.</p>{% endfor %}</section>
+</div>
+{% endblock %}
