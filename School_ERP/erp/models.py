@@ -668,3 +668,181 @@ class FaceProfile(models.Model):
     class Meta:
         default_permissions = ("add", "delete", "view")
         permissions = [("mark_face_attendance", "Can operate the face attendance kiosk")]
+
+
+class CurriculumUnit(models.Model):
+    teaching_assignment = models.ForeignKey(TeachingAssignment, on_delete=models.PROTECT)
+    title = models.CharField(max_length=150)
+    sequence = models.PositiveSmallIntegerField(validators=[MinValueValidator(1)])
+    learning_outcomes = models.TextField()
+    resource_url = models.URLField(blank=True)
+    published = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["sequence", "id"]
+        constraints = [
+            models.UniqueConstraint(fields=["teaching_assignment", "sequence"], name="unique_curriculum_sequence"),
+        ]
+
+    def __str__(self):
+        return self.title
+
+
+class Coursework(models.Model):
+    teaching_assignment = models.ForeignKey(TeachingAssignment, on_delete=models.PROTECT)
+    term = models.ForeignKey(Term, null=True, blank=True, on_delete=models.PROTECT)
+    curriculum_unit = models.ForeignKey(CurriculumUnit, null=True, blank=True, on_delete=models.PROTECT)
+    title = models.CharField(max_length=150)
+    instructions = models.TextField(blank=True)
+    due = models.DateField()
+    maximum = models.DecimalField(max_digits=7, decimal_places=2, validators=[MinValueValidator(1)])
+    published = models.BooleanField(default=False)
+
+    class Meta:
+        verbose_name_plural = "coursework"
+        ordering = ["-due", "-id"]
+        constraints = [models.CheckConstraint(condition=models.Q(maximum__gte=1), name="coursework_positive_maximum")]
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        if self.teaching_assignment_id and self.due:
+            year = self.teaching_assignment.year
+            if not year.starts_on <= self.due <= year.ends_on:
+                raise ValidationError({"due": "Choose a date in the teaching assignment's academic year."})
+            if self.term_id and (self.term.year_id != year.pk or not self.term.starts_on <= self.due <= self.term.ends_on):
+                raise ValidationError({"term": "Choose a term in this academic year that contains the due date."})
+            if self.curriculum_unit_id and self.curriculum_unit.teaching_assignment_id != self.teaching_assignment_id:
+                raise ValidationError({"curriculum_unit": "Choose a curriculum unit from this class."})
+
+    def __str__(self):
+        return self.title
+
+
+class CourseworkScore(models.Model):
+    class Status(models.TextChoices):
+        GRADED = "graded", "Graded"
+        MISSING = "missing", "Missing"
+        EXCUSED = "excused", "Excused"
+
+    coursework = models.ForeignKey(Coursework, on_delete=models.CASCADE, related_name="scores")
+    enrollment = models.ForeignKey(Enrollment, on_delete=models.PROTECT)
+    status = models.CharField(max_length=7, choices=Status.choices)
+    points = models.DecimalField(max_digits=7, decimal_places=2, null=True, blank=True)
+    feedback = models.CharField(max_length=250, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["coursework", "enrollment"], name="unique_coursework_score"),
+            models.CheckConstraint(
+                condition=(models.Q(status="graded", points__isnull=False, points__gte=0) |
+                           models.Q(status__in=["missing", "excused"], points__isnull=True)),
+                name="valid_coursework_score",
+            ),
+        ]
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        if self.coursework_id and self.enrollment_id:
+            assignment = self.coursework.teaching_assignment
+            if (self.enrollment.year_id, self.enrollment.section_id) != (assignment.year_id, assignment.section_id):
+                raise ValidationError({"enrollment": "Choose a student on this class roster."})
+            if self.points is not None and self.points > self.coursework.maximum:
+                raise ValidationError({"points": "Points exceed the coursework maximum."})
+
+    def __str__(self):
+        return f"{self.coursework} / {self.enrollment.student}"
+
+
+class PeriodAttendance(models.Model):
+    period = models.ForeignKey(TimetableEntry, on_delete=models.PROTECT)
+    enrollment = models.ForeignKey(Enrollment, on_delete=models.PROTECT)
+    day = models.DateField(db_index=True)
+    status = models.CharField(max_length=7, choices=Attendance.Status.choices)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["period", "enrollment", "day"], name="unique_period_attendance")]
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        if not (self.period_id and self.enrollment_id and self.day):
+            return
+        assignment, year = self.period.assignment, self.period.assignment.year
+        if (self.enrollment.year_id, self.enrollment.section_id) != (year.pk, assignment.section_id):
+            raise ValidationError({"enrollment": "Choose a student on this period roster."})
+        if self.day.isoweekday() != self.period.weekday or not year.starts_on <= self.day <= year.ends_on:
+            raise ValidationError({"day": "Choose a school date on which this period is scheduled."})
+
+    def __str__(self):
+        return f"{self.enrollment.student} / {self.day} / {self.period}"
+
+
+class ReenrollmentRequest(models.Model):
+    enrollment = models.ForeignKey(Enrollment, on_delete=models.PROTECT)
+    target_year = models.ForeignKey(AcademicYear, on_delete=models.PROTECT)
+    target_section = models.ForeignKey(Section, null=True, blank=True, on_delete=models.PROTECT)
+    requested_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    status = models.CharField(max_length=10, choices=[
+        ("pending", "Pending"), ("approved", "Approved"), ("declined", "Declined"),
+    ], default="pending")
+    submitted_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "re-enrollment request"
+        verbose_name_plural = "re-enrollment requests"
+        constraints = [
+            models.UniqueConstraint(fields=["enrollment", "target_year"], name="unique_reenrollment_request"),
+        ]
+
+    def __str__(self):
+        return f"{self.enrollment.student} / {self.target_year}"
+
+
+class FamilyRequest(models.Model):
+    student = models.ForeignKey(Student, on_delete=models.PROTECT)
+    sender = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    subject = models.CharField(max_length=120)
+    message = models.TextField(max_length=2000)
+    response = models.TextField(max_length=2000, blank=True)
+    closed = models.BooleanField(default=False)
+    submitted_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.subject
+
+
+class StudentSupportPlan(models.Model):
+    enrollment = models.ForeignKey(Enrollment, on_delete=models.PROTECT)
+    owner = models.ForeignKey(Staff, on_delete=models.PROTECT)
+    area = models.CharField(max_length=20, choices=[
+        ("attendance", "Attendance"), ("academic", "Academic"), ("wellbeing", "Wellbeing"),
+    ])
+    tier = models.PositiveSmallIntegerField(choices=[(1, "Universal"), (2, "Targeted"), (3, "Intensive")])
+    goal = models.TextField()
+    review_on = models.DateField()
+    closed = models.BooleanField(default=False)
+
+    def __str__(self):
+        return f"{self.enrollment.student} / {self.get_area_display()}"
+
+
+class SupportReview(models.Model):
+    plan = models.ForeignKey(StudentSupportPlan, on_delete=models.PROTECT, related_name="reviews")
+    reviewed_on = models.DateField()
+    progress = models.TextField()
+
+    def __str__(self):
+        return f"{self.plan} / {self.reviewed_on}"
+
+
+class CareerGoal(models.Model):
+    student = models.ForeignKey(Student, on_delete=models.PROTECT)
+    title = models.CharField(max_length=120)
+    pathway = models.CharField(max_length=20, choices=[
+        ("higher_education", "Higher education"), ("vocational", "Vocational training"), ("employment", "Employment"),
+    ])
+    next_step = models.TextField(max_length=2000)
+    target_date = models.DateField(null=True, blank=True)
+    completed = models.BooleanField(default=False)
+
+    def __str__(self):
+        return self.title
