@@ -6,6 +6,7 @@ from erp import classroom, face_views, operations, student_services, views
 
 urlpatterns = [
     path("", views.home, name="home"),
+    path("welcome/", views.public_home, name="public_home"),
     path("login/", views.sign_in, name="sign_in"),
     path("login/staff/", LoginView.as_view(
         template_name="portal_login.html", next_page="home",
